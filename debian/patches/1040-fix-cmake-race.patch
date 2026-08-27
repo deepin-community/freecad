@@ -1,0 +1,30 @@
+Description: FTBFS on arm64 - race condition in CMakeLists.txt for Mod/Assembly
+ Avoid race in Assembly file copying by removing overlap and enforcing target
+ order.  Ensure AssemblyScripts runs before AssemblyTests to guarantee
+ directories exist.  Fixes intermittent FTBFS on arm64.
+Author: Tobias Frost <tobi@debian.org>
+Forwarded: https://github.com/FreeCAD/FreeCAD/pull/29576
+Applied-Upstream: https://github.com/FreeCAD/FreeCAD/commit/1462b5c038bf674170ddcc6e51e31af0df3433ac
+Last-Update: 2026-04-23
+---
+This patch header follows DEP-3: http://dep.debian.net/deps/dep3/
+--- a/src/Mod/Assembly/CMakeLists.txt
++++ b/src/Mod/Assembly/CMakeLists.txt
+@@ -79,8 +79,16 @@
+     SOURCES ${test_files}
+ )
+ 
++# Target AssemblyScripts handles copying AssemblyTests_SRCS and AssemblyScripts_SRCS
+ fc_copy_sources(AssemblyScripts "${CMAKE_BINARY_DIR}/Mod/Assembly" ${all_files})
+-fc_copy_sources(AssemblyTests "${CMAKE_BINARY_DIR}/Mod/Assembly" ${test_files})
++
++# Target AssemblyTests should only handle copying the remaining Assembly_Scripts
++# to avoid racing with AssemblyScripts over the same files.
++fc_copy_sources(AssemblyTests "${CMAKE_BINARY_DIR}/Mod/Assembly" ${Assembly_Scripts})
++
++# Ensure AssemblyScripts finishes its directory creation and copying before
++# AssemblyTests begins.
++add_dependencies(AssemblyTests AssemblyScripts)
+ 
+ INSTALL(
+     FILES
