@@ -1,0 +1,42 @@
+Description: Workaround for bug in src:coin3d (#1050302) causing a crash under Wayland
+ FreeCAD crashes on Wayland due to Coin3D requiring a current GL context
+ during initialization. Qt uses EGL on Wayland, which leads to missing
+ context at that point. Forcing the X11 (xcb) backend avoids the issue by
+ using the GLX path, which satisfies Coin3D's expectations.
+ This is a temporary workaround until coin3d is updated.
+Author: Tobias Frost <tobi@debian.org>
+Bug: https://github.com/FreeCAD/FreeCAD/issues/9273
+Bug-Debian: https://bugs.debian.org/1051296
+Forwarded: not-needed
+Last-Update: 2025-06-28 <YYYY-MM-DD, last update of the meta-information, optional>
+---
+This patch header follows DEP-3: http://dep.debian.net/deps/dep3/
+--- a/src/Main/MainGui.cpp
++++ b/src/Main/MainGui.cpp
+@@ -57,6 +57,10 @@
+ #include <Base/Exception.h>
+ #include <Gui/Application.h>
+ 
++// workaround for #1050302
++#include <cstdlib>
++#include <cstring>
++#include <iostream>
+ 
+ void PrintInitHelp();
+ 
+@@ -97,6 +101,15 @@
+ 
+ int main(int argc, char** argv)
+ {
++
++    // workaround for #1050302, crashing under wayland
++    // Check if running under Wayland and QT_QPA_PLATFORM unset.
++    if (std::getenv("WAYLAND_DISPLAY") && !std::getenv("QT_QPA_PLATFORM")) {
++        std::cout << "Wayland detected. Forcing Qt to use X11 backend (xcb) to avoid Coin3D EGL issue.\n";
++        setenv("QT_QPA_PLATFORM", "xcb", 1);
++    }
++
++
+ #if defined(FC_OS_LINUX) || defined(FC_OS_BSD)
+     setlocale(LC_ALL, "");       // use native environment settings
+     setlocale(LC_NUMERIC, "C");  // except for numbers to not break XML import

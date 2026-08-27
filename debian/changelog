@@ -1,3 +1,51 @@
+freecad (1.0.0+dfsg-8+deb13u3) trixie-security; urgency=high
+
+  * Non-maintainer upload by the Security Team.
+  * CVE-2026-34398, CVE-2026-34399: arbitrary Python code execution via
+    eval() on untrusted input in the BIM workbench
+  * CVE-2026-34789: restrict imports to modules located under FreeCAD's
+    own Mod and macro directories.
+  * CVE-2026-73233: the escaping helper in the FEM displacement
+    constraint task dialog neutralised quotation marks but not
+    backslashes, allowing Python code injection through a crafted
+    displacement formula.
+  * CVE-2026-73235: the Xerces SAX2 reader for FCStd Document.xml
+    resolved external entities and loaded external DTDs, allowing local
+    file disclosure via file: URIs and SSRF via http: URIs.
+  * CVE-2026-73234: PropertyFileIncluded::Restore() concatenated an
+    attacker-controlled file attribute from Document.xml with the
+    document transient path without rejecting directory components,
+    absolute paths or parent references, so a crafted FCStd archive
+    could write anywhere the user can write.
+
+ -- Aron Xu <aron@debian.org>  Tue, 25 Aug 2026 16:56:38 +0800
+
+freecad (1.0.0+dfsg-8+deb13u2) trixie; urgency=medium
+
+  * Maintaner approvided upload.
+  * Backport patch 1040-fix-cmake-race.patch to fix FTBFS on arm64.
+
+ -- Petter Reinholdtsen <pere@debian.org>  Sat, 27 Jun 2026 09:50:13 +0200
+
+freecad (1.0.0+dfsg-8+deb13u1) trixie; urgency=medium
+
+  * Maintaner approvided upload.
+  * Get fanuc post processor working (Closes: #1117850).
+
+ -- Petter Reinholdtsen <pere@debian.org>  Sat, 07 Mar 2026 22:02:07 +0100
+
+freecad (1.0.0+dfsg-8) unstable; urgency=medium
+
+  * Disable accidential added autopkgtest starttest, which was not ready.
+
+ -- Tobias Frost <tobi@debian.org>  Mon, 07 Jul 2025 17:48:33 +0200
+
+freecad (1.0.0+dfsg-7) unstable; urgency=medium
+
+  * Add patch to workaround crash under wayland (Closes: #1051296)
+
+ -- Tobias Frost <tobi@debian.org>  Sat, 28 Jun 2025 10:30:28 +0200
+
 freecad (1.0.0+dfsg-6) unstable; urgency=medium
 
   * Add some more paths to d/clean, thanks Wookey for the patch.
